@@ -1,0 +1,291 @@
+---
+# Source: elastalert2/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: elastalert2
+  namespace: "elk"
+  labels:
+    app.kubernetes.io/name: elastalert2
+    helm.sh/chart: elastalert2-2.25.0
+    app.kubernetes.io/instance: elastalert2
+    app.kubernetes.io/managed-by: Helm
+---
+# Source: elastalert2/templates/config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: elastalert2-config
+  namespace: "elk"
+  labels:
+    app.kubernetes.io/name: elastalert2
+    helm.sh/chart: elastalert2-2.25.0
+    app.kubernetes.io/instance: elastalert2
+    app.kubernetes.io/managed-by: Helm
+data:
+  elastalert_config: |-
+    ---
+    rules_folder: /opt/elastalert/rules    
+    scan_subdirectories: true
+    run_every:
+      minutes: 1
+    buffer_time:
+      minutes: 15
+    es_host: elasticsearch-master.elk
+    es_port: 9200
+    es_username: elastic
+    es_password: dpjKbOmVM7tFFVIy
+    writeback_index: elastalert
+    use_ssl: true
+    verify_certs: true
+    ca_certs: /usr/share/elastalert/ca.crt
+    alert_time_limit:
+      minutes: 2880
+---
+# Source: elastalert2/templates/rules.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: elastalert2-rules
+  namespace: "elk"
+  labels:
+    app.kubernetes.io/name: elastalert2
+    helm.sh/chart: elastalert2-2.25.0
+    app.kubernetes.io/instance: elastalert2
+    app.kubernetes.io/managed-by: Helm
+data:
+    # DEBUG: found file => files/rules/Auth-403-detected.yaml
+  Auth-403-detected.yaml: |-
+    auth_error: |-
+    ---
+    name: Auth 403 detected
+    type: frequency
+    index: filebeat*
+    num_events: 1
+    timeframe:
+      minutes: 1
+    filter:
+    - query:
+        query_string:
+          query: "message: *403* AND kubernetes.pod.name: *auth*"
+    alert:
+    - "email"
+    alert_subject: "🚨 403 Error Alert"
+    alert_text: "Auth pod {0} returned 403 at {1}\nLog: {2}"
+    alert_text_args:
+    - kubernetes.pod.name
+    - "@timestamp"
+    - message
+    email:
+    - "s.ouachhal@thegamechangercompany.io"
+    smtp_host: "smtp.office365.com"
+    smtp_port: 465 
+    smtp_ssl: true
+    from_addr: "alerts@thegamechangercompany.io"
+    smtp_auth_file: "/opt/elastalert/config-smtp/smtp_auth.yaml"
+    
+    # DEBUG: found file => files/rules/NestJS-Internal-Server-Error.yaml
+  NestJS-Internal-Server-Error.yaml: |-
+    internal_server_error: |-
+      ---
+      name: NestJS Internal Server Error (500)
+      type: frequency
+      index: filebeat*
+      num_events: 1
+      timeframe:
+        minutes: 1
+      filter:
+      - query:
+          query_string:
+            query: "message: *500* OR message: *Internal\\ Server\\ Error*"
+      alert:
+      - email
+      alert_subject: "🚨 NestJS Internal Server Error Alert"
+      alert_text: "A 500 Internal Server Error occurred at {0} in pod {1}\nLog: {2}"
+      alert_text_args:
+      - "@timestamp"
+      - kubernetes.pod.name
+      - message
+      email:
+      - "alerts@example.com"
+    
+    # DEBUG: found file => files/rules/deadman/deadman_pagerduty.yml
+  deadman_pagerduty.yml: |-
+    name: Deadman Switch PagerDuty
+    type: frequency
+    index: containers-*
+    num_events: 3
+    timeframe:
+      minutes: 3
+    filter:
+      - term:
+          message: "deadmanpd"
+    alert:
+      - "pagerduty"
+    pagerduty:
+    pagerduty_service_key: dummy
+    pagerduty_client_name: ElastAlert Deadman Switch
+    
+    # DEBUG: found file => files/rules/deadman/deadman_slack.yaml
+  deadman_slack.yaml: |-
+    name: Deadman Switch Slack
+    type: frequency
+    index: containers-*
+    num_events: 3
+    timeframe:
+      minutes: 3
+    filter:
+      - term:
+          message: "deadmanslack"
+    alert:
+      - "slack"
+    slack:
+    slack_webhook_url: dummy
+    
+    # DEBUG: found file => files/rules/deadman/error_level.yaml
+  error_level.yaml: |-
+    rules:
+      detect_errors: |-
+        ---
+        name: "Erreur détectée dans les logs"
+        type: frequency
+        index: filebeat-*
+        num_events: 3
+        timeframe:
+          minutes: 3
+        filter:
+        - query:
+            query_string:
+              query: "level: ERROR"
+        alert:
+        - "stdout"  # Pour tester dans les logs de pod (facile à déboguer)
+        alert_text_type: alert_text_only
+        alert_text: |
+          Une erreur a été détectée !
+          Détails :
+          - Timestamp: @timestamp
+          - Hôte: host.name
+          - Niveau: level
+          - Message: log_msg
+        alert_text_args:
+        - "@timestamp"
+        - host.name
+        - level
+        - log_msg
+    
+    # DEBUG: found file => files/rules/test_auth_200.yaml
+  test_auth_200.yaml: |-
+    auth_error: |-
+    ---
+    name: Auth 200 detected
+    type: frequency
+    index: filebeat*
+    num_events: 1
+    timeframe:
+      minutes: 1
+    filter:
+    - query:
+        query_string:
+          query: "message: *200* AND kubernetes.pod.name: *auth*"
+    alert:
+    - "email"
+    alert_subject: "🚨 200 green Alert"
+    alert_text: "Auth pod {0} returned 403 at {1}\nLog: {2}"
+    alert_text_args:
+    - kubernetes.pod.name
+    - "@timestamp"
+    - message
+    email:
+    - "s.ouachhal@thegamechangercompany.io"
+    smtp_host: "smtp.office365.com"
+    smtp_port: 465 
+    smtp_ssl: true
+    from_addr: "alerts@thegamechangercompany.io"
+    smtp_auth_file: "/opt/elastalert/config-smtp/smtp_auth.yaml"
+---
+# Source: elastalert2/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: elastalert2
+  namespace: "elk"
+  labels:
+    app: elastalert2
+    chart: "elastalert2-2.25.0"
+    release: elastalert2
+    heritage: Helm
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: elastalert2
+      app.kubernetes.io/instance: elastalert2
+  replicas: 1
+  revisionHistoryLimit: 
+  minReadySeconds: 
+  template:
+    metadata:
+      annotations:
+        checksum/config: 753eee4ab47a7f6f9ec9705179a24cbda0be98192d2a38573f167f0b7018636b
+        checksum/rules: 039b64052a2466be3416f9b8c3f749c93ca72b3f8d103c8fdb53faee50fd9232
+      labels:
+        app.kubernetes.io/name: elastalert2
+        helm.sh/chart: elastalert2-2.25.0
+        app.kubernetes.io/instance: elastalert2
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: 
+    spec:
+      serviceAccountName: elastalert2
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+      containers:
+      - name: elastalert
+        image: "jertel/elastalert2:2.25.0"
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+
+        volumeMounts:
+          - name: config
+            mountPath: '/opt/elastalert/config.yaml'
+            subPath: config.yaml
+          - name: rules
+            mountPath: /opt/elastalert/rules
+          - mountPath: /usr/share/elastalert/ca.crt
+            name: ca-cert
+            readOnly: true
+            subPath: ca.crt
+          - mountPath: /opt/elastalert/config-smtp/smtp_auth.yaml
+            name: smtp-auth
+            readOnly: true
+            subPath: smtp_auth.yaml
+        resources:
+            null
+        env:
+
+      restartPolicy: Always
+      volumes:
+        - name: rules
+          configMap:
+            name: elastalert2-rules
+            items:
+        - name: config
+          configMap:
+            name: elastalert2-config
+            items:
+            - key: elastalert_config
+              path: config.yaml
+        - name: ca-cert
+          secret:
+            items:
+            - key: ca.crt
+              path: ca.crt
+            secretName: elasticsearch-master-certs
+        - name: smtp-auth
+          secret:
+            items:
+            - key: smtp_auth.yaml
+              mode: 256
+              path: smtp_auth.yaml
+            secretName: elastalert-smtp-auth

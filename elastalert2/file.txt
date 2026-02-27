@@ -1,0 +1,55 @@
+Reading Elastic 8 index mappings:
+Reading index mapping 'es_mappings/8/silence.json'
+Reading index mapping 'es_mappings/8/elastalert_status.json'
+Reading index mapping 'es_mappings/8/elastalert.json'
+Reading index mapping 'es_mappings/8/past_elastalert.json'
+Reading index mapping 'es_mappings/8/elastalert_error.json'
+Index elastalert already exists. Skipping index creation.
+Traceback (most recent call last):
+  File "/usr/local/bin/elastalert", line 8, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/elastalert/elastalert.py", line 1965, in main
+    client = ElastAlerter(args)
+  File "/usr/local/lib/python3.13/site-packages/elastalert/elastalert.py", line 137, in __init__
+    self.rules = self.rules_loader.load(self.conf, self.args)
+                 ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/elastalert/loaders.py", line 186, in load
+    rule = self.load_configuration(rule_file, conf, args)
+  File "/usr/local/lib/python3.13/site-packages/elastalert/loaders.py", line 251, in load_configuration
+    rule = self.load_yaml(filename)
+  File "/usr/local/lib/python3.13/site-packages/elastalert/loaders.py", line 275, in load_yaml
+    loaded = self.get_yaml(current_path)
+  File "/usr/local/lib/python3.13/site-packages/elastalert/loaders.py", line 611, in get_yaml
+    return read_yaml(filename)
+  File "/usr/local/lib/python3.13/site-packages/elastalert/yaml.py", line 8, in read_yaml
+    return yaml.load(yamlContent, Loader=yaml.FullLoader)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/yaml/__init__.py", line 81, in load
+    return loader.get_single_data()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/yaml/constructor.py", line 49, in get_single_data
+    node = self.get_single_node()
+  File "/usr/local/lib/python3.13/site-packages/yaml/composer.py", line 36, in get_single_node
+    document = self.compose_document()
+  File "/usr/local/lib/python3.13/site-packages/yaml/composer.py", line 55, in compose_document
+    node = self.compose_node(None, None)
+  File "/usr/local/lib/python3.13/site-packages/yaml/composer.py", line 84, in compose_node
+    node = self.compose_mapping_node(anchor)
+  File "/usr/local/lib/python3.13/site-packages/yaml/composer.py", line 127, in compose_mapping_node
+    while not self.check_event(MappingEndEvent):
+              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/yaml/parser.py", line 98, in check_event
+    self.current_event = self.state()
+                         ~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/yaml/parser.py", line 438, in parse_block_mapping_key
+    raise ParserError("while parsing a block mapping", self.marks[-1],
+            "expected <block end>, but found %r" % token.id, token.start_mark)
+yaml.parser.ParserError: while parsing a block mapping
+  in "<unicode string>", line 1, column 1:
+    name: Auth 403 detected
+    ^
+expected <block end>, but found '<scalar>'
+  in "<unicode string>", line 36, column 18:
+    smtp_auth_file: "/opt/elastalert/config-smtp/smtp ... 
+                     ^

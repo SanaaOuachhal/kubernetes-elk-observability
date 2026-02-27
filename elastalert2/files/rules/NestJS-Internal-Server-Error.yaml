@@ -1,0 +1,26 @@
+name: Filemanager Internal Server Error (500)
+type: frequency
+index: filebeat*
+num_events: 1
+timeframe:
+  minutes: 1
+filter:
+- query:
+    query_string:
+      query: "message: *500* OR message: *Internal\\ Server\\ Error* AND kubernetes.namespace: gamitool AND kubernetes.pod.name: *filemanager*" 
+alert:
+- "email"
+alert_subject: "🚨 NestJS Internal Server Error Alert"
+alert_text: "A 500 Internal Server Error occurred at {0} in pod {1}\nLog: {2}"
+alert_text_args:
+- kubernetes.pod.name
+- "@timestamp"
+- message
+email:
+- "s.ouachhal@thegamechangercompany.io"
+smtp_host: "smtp.office365.com"
+smtp_port: 465 
+smtp_ssl: true
+from_addr: "alerts@thegamechangercompany.io"
+smtp_auth_file: "/opt/elastalert/config-smtp/smtp_auth.yaml"
+

@@ -1,0 +1,184 @@
+antiAffinity: hard
+antiAffinityTopologyKey: kubernetes.io/hostname
+envFrom: []
+extraContainers: []
+extraEnvs:
+- name: ELASTIC_USERNAME
+  valueFrom:
+    secretKeyRef:
+      key: username
+      name: elasticsearch-master-credentials
+- name: ELASTIC_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      key: password
+      name: elasticsearch-master-credentials
+      
+extraInitContainers: []
+extraPorts: []
+extraVolumeMounts:
+- mountPath: /usr/share/logstash/config/es-tls
+  name: es-tls
+  readOnly: true
+extraVolumes:
+- name: es-tls
+  secret:
+    secretName: elasticsearch-master-certs
+fullnameOverride: ""
+hostAliases: []
+httpPort: 9600
+image: docker.elastic.co/logstash/logstash
+imagePullPolicy: IfNotPresent
+imagePullSecrets: []
+imageTag: 8.5.1
+ingress:
+  annotations: {}
+  className: nginx
+  enabled: false
+  hosts:
+  - host: logstash-example.local
+    paths:
+    - path: /beats
+      servicePort: 5044
+    - path: /http
+      servicePort: 8080
+  pathtype: ImplementationSpecific
+  tls: []
+labels: {}
+lifecycle: {}
+livenessProbe:
+  failureThreshold: 3
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 300
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 5
+logstashConfig:
+  logstash.yml: |
+    xpack.monitoring.enabled: false
+
+    # make the HTTP API listen on 0.0.0.0 so k8s probes can reach it
+    http.host: "0.0.0.0"
+    http.port: 9600
+    
+logstashJavaOpts: -Xmx1g -Xms1g
+logstashPattern: {}
+logstashPatternDir: /usr/share/logstash/patterns/
+
+
+logstashPipeline:
+  logstash.conf: |
+    input {
+      beats {
+        port => 5044
+      }
+    }
+    filter {
+      grok {
+        match => {
+          "message" => "(?i)statuscode[:=] %{NUMBER:http.response.status_code:int}"
+        }
+        tag_on_failure => ["_grokparsefailure"]
+      }
+    }
+
+    output {
+     
+      elasticsearch {
+        hosts => ["https://elasticsearch-master.elk:9200"]
+        ssl => true
+        cacert => "/usr/share/logstash/config/es-tls/ca.crt"
+        user => "${ELASTIC_USERNAME}"
+        password => "${ELASTIC_PASSWORD}"
+        ilm_enabled => true
+        ilm_rollover_alias => "filebeat"
+        ilm_pattern => "{now/d}-000001"
+        ilm_policy => "retention-policy"
+      }
+    }
+maxUnavailable: 1
+nameOverride: ""
+nodeAffinity: {}
+nodeSelector: {}
+persistence:
+  annotations: {}
+  enabled: false
+podAffinity: {}
+podAnnotations: {}
+podManagementPolicy: Parallel
+podSecurityContext:
+  fsGroup: 1000
+  runAsUser: 1000
+podSecurityPolicy:
+  create: false
+  name: ""
+  spec:
+    fsGroup:
+      rule: RunAsAny
+    privileged: false
+    runAsUser:
+      rule: RunAsAny
+    seLinux:
+      rule: RunAsAny
+    supplementalGroups:
+      rule: RunAsAny
+    volumes:
+    - secret
+    - configMap
+    - persistentVolumeClaim
+priorityClassName: ""
+rbac:
+  annotations: {}
+  create: false
+  serviceAccountAnnotations: {}
+  serviceAccountName: ""
+readinessProbe:
+  failureThreshold: 3
+  httpGet:
+    path: /_node/pipelines
+    port: 9600
+  initialDelaySeconds: 60
+  periodSeconds: 10
+  successThreshold: 3
+  timeoutSeconds: 5
+replicas: 1
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1536Mi
+  requests:
+    cpu: 100m
+    memory: 1536Mi
+schedulerName: ""
+secretMounts: []
+secrets: []
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  runAsNonRoot: true
+  runAsUser: 1000
+service:
+  annotations: {}
+  loadBalancerIP: ""
+  ports:
+  - name: beats
+    port: 5044
+    protocol: TCP
+    targetPort: 5044
+  - name: http
+    port: 8080
+    protocol: TCP
+    targetPort: 8080
+  type: ClusterIP
+terminationGracePeriod: 120
+tolerations: []
+updateStrategy: RollingUpdate
+volumeClaimTemplate:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

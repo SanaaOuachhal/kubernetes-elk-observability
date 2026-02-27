@@ -1,0 +1,278 @@
+
+> rendered.yaml:16:kind: ConfigMap
+  rendered.yaml:17:metadata:
+  rendered.yaml:18:  name: elastalert2-config
+  rendered.yaml:19:  namespace: "elk"
+  rendered.yaml:20:  labels:
+  rendered.yaml:21:    app.kubernetes.io/name: elastalert2
+  rendered.yaml:22:    helm.sh/chart: elastalert2-2.25.0
+  rendered.yaml:23:    app.kubernetes.io/instance: elastalert2
+  rendered.yaml:24:    app.kubernetes.io/managed-by: Helm
+  rendered.yaml:25:data:
+  rendered.yaml:26:  elastalert_config: |-
+  rendered.yaml:27:    ---
+  rendered.yaml:28:    rules_folder: /opt/elastalert/rules    
+  rendered.yaml:29:    scan_subdirectories: true
+  rendered.yaml:30:    run_every:
+  rendered.yaml:31:      minutes: 1
+  rendered.yaml:32:    buffer_time:
+  rendered.yaml:33:      minutes: 15
+  rendered.yaml:34:    es_host: elasticsearch-master.elk
+  rendered.yaml:35:    es_port: 9200
+  rendered.yaml:36:    es_username: elastic
+  rendered.yaml:37:    es_password: dpjKbOmVM7tFFVIy
+  rendered.yaml:38:    writeback_index: elastalert
+  rendered.yaml:39:    use_ssl: true
+  rendered.yaml:40:    verify_certs: true
+  rendered.yaml:41:    ca_certs: /usr/share/elastalert/ca.crt
+  rendered.yaml:42:    alert_time_limit:
+  rendered.yaml:43:      minutes: 2880
+  rendered.yaml:44:---
+  rendered.yaml:45:# Source: elastalert2/templates/rules.yaml
+  rendered.yaml:46:apiVersion: v1
+> rendered.yaml:47:kind: ConfigMap
+  rendered.yaml:48:metadata:
+  rendered.yaml:49:  name: elastalert2-rules
+  rendered.yaml:50:  namespace: "elk"
+  rendered.yaml:51:  labels:
+  rendered.yaml:52:    app.kubernetes.io/name: elastalert2
+  rendered.yaml:53:    helm.sh/chart: elastalert2-2.25.0
+  rendered.yaml:54:    app.kubernetes.io/instance: elastalert2
+  rendered.yaml:55:    app.kubernetes.io/managed-by: Helm
+  rendered.yaml:56:data:
+  rendered.yaml:57:    # DEBUG: found file => files/rules/Auth-403-detected.yaml
+  rendered.yaml:58:  Auth-403-detected.yaml: |-
+  rendered.yaml:59:    auth_error: |-
+  rendered.yaml:60:    ---
+  rendered.yaml:61:    name: Auth 403 detected
+  rendered.yaml:62:    type: frequency
+  rendered.yaml:63:    index: filebeat*
+  rendered.yaml:64:    num_events: 1
+  rendered.yaml:65:    timeframe:
+  rendered.yaml:66:      minutes: 1
+  rendered.yaml:67:    filter:
+  rendered.yaml:68:    - query:
+  rendered.yaml:69:        query_string:
+  rendered.yaml:70:          query: "message: *403* AND kubernetes.pod.name: *auth*"
+  rendered.yaml:71:    alert:
+  rendered.yaml:72:    - "email"
+  rendered.yaml:73:    alert_subject: "🚨 403 Error Alert"
+  rendered.yaml:74:    alert_text: "Auth pod {0} returned 403 at {1}\nLog: {2}"
+  rendered.yaml:75:    alert_text_args:
+  rendered.yaml:76:    - kubernetes.pod.name
+  rendered.yaml:77:    - "@timestamp"
+  rendered.yaml:78:    - message
+  rendered.yaml:79:    email:
+  rendered.yaml:80:    - "s.ouachhal@thegamechangercompany.io"
+  rendered.yaml:81:    smtp_host: "smtp.office365.com"
+  rendered.yaml:82:    smtp_port: 465 
+  rendered.yaml:83:    smtp_ssl: true
+  rendered.yaml:84:    from_addr: "alerts@thegamechangercompany.io"
+  rendered.yaml:85:    smtp_auth_file: "/opt/elastalert/config-smtp/smtp_auth.yaml"
+  rendered.yaml:86:    
+  rendered.yaml:87:    # DEBUG: found file => files/rules/NestJS-Internal-Server-Error.yaml
+  rendered.yaml:88:  NestJS-Internal-Server-Error.yaml: |-
+  rendered.yaml:89:    internal_server_error: |-
+  rendered.yaml:90:      ---
+  rendered.yaml:91:      name: NestJS Internal Server Error (500)
+  rendered.yaml:92:      type: frequency
+  rendered.yaml:93:      index: filebeat*
+  rendered.yaml:94:      num_events: 1
+  rendered.yaml:95:      timeframe:
+  rendered.yaml:96:        minutes: 1
+  rendered.yaml:97:      filter:
+  rendered.yaml:98:      - query:
+  rendered.yaml:99:          query_string:
+  rendered.yaml:100:            query: "message: *500* OR message: *Internal\\ Server\\ Error*"
+  rendered.yaml:101:      alert:
+  rendered.yaml:102:      - email
+  rendered.yaml:103:      alert_subject: "🚨 NestJS Internal Server Error Alert"
+  rendered.yaml:104:      alert_text: "A 500 Internal Server Error occurred at {0} in pod {1}\nLog: {2}"
+  rendered.yaml:105:      alert_text_args:
+  rendered.yaml:106:      - "@timestamp"
+  rendered.yaml:107:      - kubernetes.pod.name
+  rendered.yaml:108:      - message
+  rendered.yaml:109:      email:
+  rendered.yaml:110:      - "alerts@example.com"
+  rendered.yaml:111:    
+  rendered.yaml:112:    # DEBUG: found file => files/rules/deadman/deadman_pagerduty.yml
+  rendered.yaml:113:  deadman_pagerduty.yml: |-
+  rendered.yaml:114:    name: Deadman Switch PagerDuty
+  rendered.yaml:115:    type: frequency
+  rendered.yaml:116:    index: containers-*
+  rendered.yaml:117:    num_events: 3
+  rendered.yaml:118:    timeframe:
+  rendered.yaml:119:      minutes: 3
+  rendered.yaml:120:    filter:
+  rendered.yaml:121:      - term:
+  rendered.yaml:122:          message: "deadmanpd"
+  rendered.yaml:123:    alert:
+  rendered.yaml:124:      - "pagerduty"
+  rendered.yaml:125:    pagerduty:
+  rendered.yaml:126:    pagerduty_service_key: dummy
+  rendered.yaml:127:    pagerduty_client_name: ElastAlert Deadman Switch
+  rendered.yaml:128:    
+  rendered.yaml:129:    # DEBUG: found file => files/rules/deadman/deadman_slack.yaml
+  rendered.yaml:130:  deadman_slack.yaml: |-
+  rendered.yaml:131:    name: Deadman Switch Slack
+  rendered.yaml:132:    type: frequency
+  rendered.yaml:133:    index: containers-*
+  rendered.yaml:134:    num_events: 3
+  rendered.yaml:135:    timeframe:
+  rendered.yaml:136:      minutes: 3
+  rendered.yaml:137:    filter:
+  rendered.yaml:138:      - term:
+  rendered.yaml:139:          message: "deadmanslack"
+  rendered.yaml:140:    alert:
+  rendered.yaml:141:      - "slack"
+  rendered.yaml:142:    slack:
+  rendered.yaml:143:    slack_webhook_url: dummy
+  rendered.yaml:144:    
+  rendered.yaml:145:    # DEBUG: found file => files/rules/deadman/error_level.yaml
+  rendered.yaml:146:  error_level.yaml: |-
+  rendered.yaml:147:    rules:
+  rendered.yaml:148:      detect_errors: |-
+  rendered.yaml:149:        ---
+  rendered.yaml:150:        name: "Erreur détectée dans les logs"
+  rendered.yaml:151:        type: frequency
+  rendered.yaml:152:        index: filebeat-*
+  rendered.yaml:153:        num_events: 3
+  rendered.yaml:154:        timeframe:
+  rendered.yaml:155:          minutes: 3
+  rendered.yaml:156:        filter:
+  rendered.yaml:157:        - query:
+  rendered.yaml:158:            query_string:
+  rendered.yaml:159:              query: "level: ERROR"
+  rendered.yaml:160:        alert:
+  rendered.yaml:161:        - "stdout"  # Pour tester dans les logs de pod (facile à déboguer)
+  rendered.yaml:162:        alert_text_type: alert_text_only
+  rendered.yaml:163:        alert_text: |
+  rendered.yaml:164:          Une erreur a été détectée !
+  rendered.yaml:165:          Détails :
+  rendered.yaml:166:          - Timestamp: @timestamp
+  rendered.yaml:167:          - Hôte: host.name
+  rendered.yaml:168:          - Niveau: level
+  rendered.yaml:169:          - Message: log_msg
+  rendered.yaml:170:        alert_text_args:
+  rendered.yaml:171:        - "@timestamp"
+  rendered.yaml:172:        - host.name
+  rendered.yaml:173:        - level
+  rendered.yaml:174:        - log_msg
+  rendered.yaml:175:    
+  rendered.yaml:176:    # DEBUG: found file => files/rules/test_auth_200.yaml
+  rendered.yaml:177:  test_auth_200.yaml: |-
+  rendered.yaml:178:    auth_error: |-
+  rendered.yaml:179:    ---
+  rendered.yaml:180:    name: Auth 200 detected
+  rendered.yaml:181:    type: frequency
+  rendered.yaml:182:    index: filebeat*
+  rendered.yaml:183:    num_events: 1
+  rendered.yaml:184:    timeframe:
+  rendered.yaml:185:      minutes: 1
+  rendered.yaml:186:    filter:
+  rendered.yaml:187:    - query:
+  rendered.yaml:188:        query_string:
+  rendered.yaml:189:          query: "message: *200* AND kubernetes.pod.name: *auth*"
+  rendered.yaml:190:    alert:
+  rendered.yaml:191:    - "email"
+  rendered.yaml:192:    alert_subject: "🚨 200 green Alert"
+  rendered.yaml:193:    alert_text: "Auth pod {0} returned 403 at {1}\nLog: {2}"
+  rendered.yaml:194:    alert_text_args:
+  rendered.yaml:195:    - kubernetes.pod.name
+  rendered.yaml:196:    - "@timestamp"
+  rendered.yaml:197:    - message
+  rendered.yaml:198:    email:
+  rendered.yaml:199:    - "s.ouachhal@thegamechangercompany.io"
+  rendered.yaml:200:    smtp_host: "smtp.office365.com"
+  rendered.yaml:201:    smtp_port: 465 
+  rendered.yaml:202:    smtp_ssl: true
+  rendered.yaml:203:    from_addr: "alerts@thegamechangercompany.io"
+  rendered.yaml:204:    smtp_auth_file: "/opt/elastalert/config-smtp/smtp_auth.yaml"
+  rendered.yaml:205:---
+  rendered.yaml:206:# Source: elastalert2/templates/deployment.yaml
+  rendered.yaml:207:apiVersion: apps/v1
+  rendered.yaml:208:kind: Deployment
+  rendered.yaml:209:metadata:
+  rendered.yaml:210:  name: elastalert2
+  rendered.yaml:211:  namespace: "elk"
+  rendered.yaml:212:  labels:
+  rendered.yaml:213:    app: elastalert2
+  rendered.yaml:214:    chart: "elastalert2-2.25.0"
+  rendered.yaml:215:    release: elastalert2
+  rendered.yaml:216:    heritage: Helm
+  rendered.yaml:217:spec:
+  rendered.yaml:218:  selector:
+  rendered.yaml:219:    matchLabels:
+  rendered.yaml:220:      app.kubernetes.io/name: elastalert2
+  rendered.yaml:221:      app.kubernetes.io/instance: elastalert2
+  rendered.yaml:222:  replicas: 1
+  rendered.yaml:223:  revisionHistoryLimit: 
+  rendered.yaml:224:  minReadySeconds: 
+  rendered.yaml:225:  template:
+  rendered.yaml:226:    metadata:
+  rendered.yaml:227:      annotations:
+  rendered.yaml:228:        checksum/config: 753eee4ab47a7f6f9ec9705179a24cbda0be98192d2a38573f167f0b7018636b
+  rendered.yaml:229:        checksum/rules: 039b64052a2466be3416f9b8c3f749c93ca72b3f8d103c8fdb53faee50fd9232
+  rendered.yaml:230:      labels:
+  rendered.yaml:231:        app.kubernetes.io/name: elastalert2
+  rendered.yaml:232:        helm.sh/chart: elastalert2-2.25.0
+  rendered.yaml:233:        app.kubernetes.io/instance: elastalert2
+  rendered.yaml:234:        app.kubernetes.io/managed-by: Helm
+  rendered.yaml:235:        app.kubernetes.io/component: 
+  rendered.yaml:236:    spec:
+  rendered.yaml:237:      serviceAccountName: elastalert2
+  rendered.yaml:238:      securityContext:
+  rendered.yaml:239:        fsGroup: 1000
+  rendered.yaml:240:        runAsUser: 1000
+  rendered.yaml:241:      containers:
+  rendered.yaml:242:      - name: elastalert
+  rendered.yaml:243:        image: "jertel/elastalert2:2.25.0"
+  rendered.yaml:244:        imagePullPolicy: IfNotPresent
+  rendered.yaml:245:        securityContext:
+  rendered.yaml:246:          runAsNonRoot: true
+  rendered.yaml:247:          runAsUser: 1000
+  rendered.yaml:248:
+  rendered.yaml:249:        volumeMounts:
+  rendered.yaml:250:          - name: config
+  rendered.yaml:251:            mountPath: '/opt/elastalert/config.yaml'
+  rendered.yaml:252:            subPath: config.yaml
+  rendered.yaml:253:          - name: rules
+  rendered.yaml:254:            mountPath: /opt/elastalert/rules
+  rendered.yaml:255:          - mountPath: /usr/share/elastalert/ca.crt
+  rendered.yaml:256:            name: ca-cert
+  rendered.yaml:257:            readOnly: true
+  rendered.yaml:258:            subPath: ca.crt
+  rendered.yaml:259:          - mountPath: /opt/elastalert/config-smtp/smtp_auth.yaml
+  rendered.yaml:260:            name: smtp-auth
+  rendered.yaml:261:            readOnly: true
+  rendered.yaml:262:            subPath: smtp_auth.yaml
+  rendered.yaml:263:        resources:
+  rendered.yaml:264:            null
+  rendered.yaml:265:        env:
+  rendered.yaml:266:
+  rendered.yaml:267:      restartPolicy: Always
+  rendered.yaml:268:      volumes:
+  rendered.yaml:269:        - name: rules
+  rendered.yaml:270:          configMap:
+  rendered.yaml:271:            name: elastalert2-rules
+  rendered.yaml:272:            items:
+  rendered.yaml:273:        - name: config
+  rendered.yaml:274:          configMap:
+  rendered.yaml:275:            name: elastalert2-config
+  rendered.yaml:276:            items:
+  rendered.yaml:277:            - key: elastalert_config
+  rendered.yaml:278:              path: config.yaml
+  rendered.yaml:279:        - name: ca-cert
+  rendered.yaml:280:          secret:
+  rendered.yaml:281:            items:
+  rendered.yaml:282:            - key: ca.crt
+  rendered.yaml:283:              path: ca.crt
+  rendered.yaml:284:            secretName: elasticsearch-master-certs
+  rendered.yaml:285:        - name: smtp-auth
+  rendered.yaml:286:          secret:
+  rendered.yaml:287:            items:
+  rendered.yaml:288:            - key: smtp_auth.yaml
+  rendered.yaml:289:              mode: 256
+  rendered.yaml:290:              path: smtp_auth.yaml
+  rendered.yaml:291:            secretName: elastalert-smtp-auth
+

@@ -1,0 +1,32 @@
+GET filebeat-*/_search
+{
+  "size": 5,
+  "_source": ["@timestamp", "http", "message"],
+  "query": {
+    "exists": {
+      "field": "http"
+    }
+  }
+}
+GET filebeat-*/_search
+{
+  "size": 5,
+  "_source": ["@timestamp", "http.response.status_code", "message"],
+  "query": {
+    "match": {
+      "message": "200"
+    }
+  }
+}
+GET filebeat-*/_mapping/field/http.response.status_code
+
+GET filebeat-*/_search
+{
+  "size": 5,
+  "_source": ["@timestamp", "http.response.status_code", "message"],
+  "query": {
+    "term": {
+      "http.response.status_code": 200
+    }
+  }
+}

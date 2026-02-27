@@ -1,0 +1,11 @@
+##To upgrade Logstash
+helm upgrade --install logstash . -n elk -f values.yaml
+
+##Disable WildCard
+ $clusterSettings = @"
+ {
+   "persistent": {
+     "action.destructive_requires_name": false
+   }
+}
+"@

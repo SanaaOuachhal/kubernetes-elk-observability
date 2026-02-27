@@ -1,0 +1,85 @@
+replicaCount: 1
+image:
+  repository: jertel/elastalert2
+  tag: 2.25.0
+  pullPolicy: IfNotPresent
+serviceAccount:
+  create: true
+podSecurityPolicy:
+  create: false
+
+# ElasticAlert2 config
+runIntervalMins: 1
+bufferTimeMins: 15
+alertRetryLimitMins: 2880
+realertIntervalMins: ""
+writebackIndex: elastalert
+rulesFolder: "/opt/elastalert/rules"
+scanSubdirectories: true
+rulesVolumeName: rules
+
+elasticsearch:
+  host: elasticsearch-master.elk
+  port: 9200
+  useSsl: true
+  verifyCerts: true
+  caCerts: /usr/share/elastalert/ca.crt
+  username: elastic
+  password: 5vDoeau4x7C9txz8
+  # nécessaire pour ES8+
+  sendGetBodyAs: GET
+  maxEs7CompatMode: false
+  
+extraArgs:
+  - --verbose
+  - --debug
+
+env:
+  - name: ELASTALERT_DEBUG
+    value: "true"
+
+
+# Montage des secrets (CA + SMTP creds)
+extraVolumes:
+  - name: ca-cert
+    secret:
+      secretName: elasticsearch-master-certs
+      items:
+        - key: ca.crt
+          path: ca.crt
+  - name: smtp-auth
+    secret:
+      secretName: elastalert-smtp-auth
+      items:
+        - key: smtp_auth.yaml
+          path: smtp_auth.yaml
+          mode: 0400     
+
+extraVolumeMounts:
+  - name: ca-cert
+    mountPath: /usr/share/elastalert/ca.crt
+    subPath: ca.crt
+    readOnly: true
+  - name: smtp-auth
+    mountPath: /opt/elastalert/config-smtp/smtp_auth.yaml
+    subPath: smtp_auth.yaml
+    readOnly: true  
+
+
+commonLabels: {}
+
+livenessProbe:
+  enabled: false
+readinessProbe:
+  enabled: false
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+
+podSecurityContext:
+  fsGroup: 1000
+  runAsUser: 1000
+
+metrics:
+  enabled: false

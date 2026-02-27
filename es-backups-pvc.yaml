@@ -1,0 +1,13 @@
+# es-backups-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: es-backups-pvc
+  namespace: elk
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: default    # or your specific StorageClass
+  resources:
+    requests:
+      storage: 20Gi

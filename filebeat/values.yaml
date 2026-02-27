@@ -1,0 +1,162 @@
+#filebeat
+
+clusterRoleRules:
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  - nodes
+  - pods
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - apps
+  resources:
+  - replicasets
+  verbs:
+  - get
+  - list
+  - watch
+daemonset:
+  affinity: {}
+  annotations: {}
+  enabled: true
+  envFrom: []
+  extraEnvs:
+  - name: NODE_NAME
+    valueFrom:
+      fieldRef:
+        fieldPath: spec.nodeName
+  extraVolumeMounts: [] 
+  extraVolumes: []
+  filebeatConfig:
+    filebeat.yml: |
+      filebeat.inputs:
+      - type: container
+        paths:
+          - /var/log/containers/*.log
+        processors:
+        - add_kubernetes_metadata:
+            host: ${NODE_NAME}
+            matchers:
+            - logs_path:
+                logs_path: "/var/log/containers/"
+      output.logstash:
+        hosts: ["logstash-logstash:5044"]
+  hostNetworking: false
+  labels: {}
+  maxUnavailable: 1
+  nodeSelector: {}
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 200Mi
+    requests:
+      cpu: 100m
+      memory: 100Mi
+  secretMounts:
+  - name: elasticsearch-master-certs
+    path: /usr/share/filebeat/certs/
+    secretName: elasticsearch-master-certs
+  securityContext:
+    privileged: false
+    runAsUser: 0
+  tolerations: []
+deployment:
+  affinity: {}
+  annotations: {}
+  enabled: false
+  envFrom: []
+  extraEnvs:
+  - name: ELASTICSEARCH_USERNAME
+    valueFrom:
+      secretKeyRef:
+        key: username
+        name: elasticsearch-master-credentials
+  - name: ELASTICSEARCH_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        key: password
+        name: elasticsearch-master-credentials
+  extraVolumeMounts: []
+  extraVolumes: []
+  filebeatConfig:
+    filebeat.yml: |
+      filebeat.inputs:
+        - type: log
+          paths:
+            - /usr/share/filebeat/logs/filebeat
+      output.logstash:
+        hosts: ["logstash-logstash:5044"]
+  labels: {}
+  nodeSelector: {}
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 200Mi
+    requests:
+      cpu: 100m
+      memory: 100Mi
+  secretMounts:
+  - name: elasticsearch-master-certs
+    path: /usr/share/filebeat/certs/
+    secretName: elasticsearch-master-certs
+  securityContext:
+    privileged: false
+    runAsUser: 0
+  tolerations: []
+dnsConfig: {}
+extraContainers: ""
+extraInitContainers: []
+filebeatConfig:
+  filebeat.yml: |
+    filebeat.inputs:
+      - type: container
+        paths:
+          - /var/log/containers/*.log
+    processors:
+      - add_kubernetes_metadata:
+          host: ${NODE_NAME}
+          matchers:
+            - logs_path:
+                logs_path: "/var/log/containers/"
+    output.logstash:
+      hosts: ["logstash-logstash:5044"]
+fullnameOverride: ""
+hostAliases: []
+hostPathRoot: /var/lib
+image: docker.elastic.co/beats/filebeat
+imagePullPolicy: IfNotPresent
+imagePullSecrets: []
+imageTag: 8.18.1
+livenessProbe:
+  exec:
+    command:
+    - sh
+    - -c
+    - curl --fail 127.0.0.1:5066
+  failureThreshold: 3
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+managedServiceAccount: true
+nameOverride: ""
+podAnnotations: {}
+priorityClassName: ""
+readinessProbe:
+  exec:
+    command:
+    - sh
+    - -c
+    - filebeat test output
+  failureThreshold: 3
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+replicas: 1
+serviceAccount: ""
+serviceAccountAnnotations: {}
+terminationGracePeriod: 30
+updateStrategy: RollingUpdate

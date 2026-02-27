@@ -1,0 +1,37 @@
+name: Auth 200 detected
+type: frequency
+index: filebeat*
+num_events: 5
+timeframe:
+  minutes: 1
+
+filter:
+  - match_phrase:
+      message: "*| 200 |*"
+  - wildcard:
+      kubernetes.pod.name: "*auth*"
+
+
+realert:
+  minutes: 10
+
+aggregation:
+  minutes: 5
+
+alert:
+  - email
+
+alert_subject: "🚨 200 http code Alert on {0}"
+alert_text: "Auth pod {0} returned multiple 403s at {1}\nLog: {2}"
+alert_text_args:
+  - kubernetes.pod.name
+  - "@timestamp"
+  - message
+
+email:
+  - "s.ouachhal@game-changers.io"
+smtp_host: "smtp.office365.com"
+smtp_port: 465
+smtp_ssl: true
+from_addr: "alerts@game-changers.io"
+smtp_auth_file: "/opt/elastalert/config-smtp/smtp_auth.yaml"
